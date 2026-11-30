@@ -113,11 +113,11 @@ namespace
     // has moved it, which every patch so far has.
     struct Cls { uintptr_t rva; const char* name; uintptr_t va; };
     Cls g_cls[] = {
-        {0x05E6B0B0, ".?AVFieldGimmickSaveData@pa@@", 0},
-        {0x05E6A630, ".?AVFieldSaveData@pa@@", 0},
-        {0x060FA988, ".?AVServerActorManager@pa@@", 0},
-        {0x060FA7A8, ".?AVServerUserActor@pa@@", 0},
-        {0x060F1F10, ".?AVServerContentsMiscActorComponent@pa@@", 0},
+        {0x05E6B060, ".?AVFieldGimmickSaveData@pa@@", 0},
+        {0x05E6A5E0, ".?AVFieldSaveData@pa@@", 0},
+        {0x060FA878, ".?AVServerActorManager@pa@@", 0},
+        {0x060FA698, ".?AVServerUserActor@pa@@", 0},
+        {0x060F1E10, ".?AVServerContentsMiscActorComponent@pa@@", 0},
     };
     enum { kRecord, kField, kServerManager, kServerUser, kContentsMisc, kClassCount };
     uintptr_t Vt(int i) { return g_cls[i].va; }
@@ -497,7 +497,10 @@ namespace
     // initializer's three (0x056B9607, 0x056B9618, 0x056B9631), the atexit
     // thunk at 0x052731D3 and the getter at 0x02B39F21, which ends in the
     // same lea rax, [global]. Not yet seen in play.
-    constexpr uintptr_t kServerManagerGlobal = 0x0742F0E8;
+    // 0x0742F068 on 3850, -0x80 from 3840 (the same shift as the other globals).
+    // The initializer (0x056B9507), the atexit thunk (0x052730D3) and the getter
+    // (0x02B39E31) all point there. Not yet seen in play.
+    constexpr uintptr_t kServerManagerGlobal = 0x0742F068;
     constexpr int kUsersMax = 64;   // list entries asked for the component
     constexpr uintptr_t kOff_Mgr_User = 0xB8, kOff_Actor_Comps = 0x68, kOff_Comps_ContentsMisc = 0x368;
     // The DLC build moved the map to +0x330 (the insert is 0x02B4D250 on 3424,
