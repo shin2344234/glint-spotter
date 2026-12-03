@@ -207,6 +207,10 @@ Built against Crimson Desert executable 1.0.0.3850, game version 2.06.01, the 30
 also runs on 2.06.00, exe 1.0.0.3840. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
 the last build made for it.
 
+New in 1.1.46. Focus no longer marks glints, only Blinding Flash does. The
+controller buzz after a mark runs on its own thread now, so a slow scan can't
+leave it going. It is not tested in play.
+
 New in 1.1.45. The 30 November hotfix moved 19 of the addresses the mod
 records, and the two globals that hold the actor managers, by a few hundred
 bytes. No layout changed. 1.1.45 has the new addresses, and the mod still finds
