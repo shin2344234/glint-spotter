@@ -50,45 +50,58 @@ namespace
     // The new sonar mode is a Detect mode and stays accepted like the rest of
     // that family until a log shows what raises it. The new housing and
     // faction rows and InsectStorage are refused.
+    //
+    // And logs showed what raises the rest of the Detect family: Focus, the
+    // game's Knowledge_Detect, which Key_Skill_10 enters, "slowing down the
+    // flow of time around you and restoring your Spirit". therks got
+    // automatic marks during Focus on 30 November (GitHub #47). Across every
+    // log on hand, Blinding Flash raised SwordFlash on all 376 presses, for
+    // Kliff, Damiane and Oongka alike, while Detect_Damian (row 1) and
+    // DetectTaeguk (rows 16 to 18) came up a few at a time between them, and
+    // in Seth's 3576 session the automatic marker searched on one of those.
+    // So SwordFlash is the only row that counts now, and the ship and sonar
+    // rows go with the rest. The Focus rows are named in the refusal so a log
+    // says which one it was.
     struct Mode
     {
         const char* name;
-        bool detection;
+        bool flash;
+        bool focus;
     };
     constexpr Mode kModes[] = {
-        {"Detect", true},                           // row 0, key 1
-        {"Detect_Damian", true},                    // row 1, key 11
-        {"Detect_Oongka", true},                    // row 2, key 12
-        {"Detect_Lantern", false},                  // row 3, key 103: a conversation
-        {"Detect_InteractionAim_NoLantern", false}, // row 4, key 110: the same, no lantern
-        {"Detect_Ship", true},                      // row 5, key 104
-        {"Detect_UnderWaterSonar", true},           // row 6, key 120, new in 3392
-        {"SwordFlash", true},                       // row 7, key 105
-        {"Anamorphic", false},                      // row 8, key 2
-        {"Knowledge", false},                       // row 9, key 3
-        {"Hacking", false},                         // row 10, key 4
-        {"AnimalTracking", false},                  // row 11, key 5
-        {"FindCollect", false},                     // row 12, key 6
-        {"FindMine", false},                        // row 13, key 10
-        {"ReadMemory", false},                      // row 14, key 102
-        {"ReadMemory_NotMoveLimit", false},         // row 15, key 109
-        {"DetectTaeguk", true},                     // row 16, key 101
-        {"DetectTaeguk_Damian", true},              // row 17, key 111
-        {"DetectTaeguk_Oongka", true},              // row 18, key 112
-        {"Jijeongta", false},                       // row 19, key 7
-        {"Housing", false},                         // row 20, key 9
-        {"Housing_Island", false},                  // row 21, key 24
-        {"Housing_Castle", false},                  // row 22, key 25, new
-        {"Pond", false},                            // row 23, key 20
-        {"FactionManagement", false},               // row 24, key 21
-        {"FactionManagement_Sawmill", false},       // row 25, key 26, new
-        {"FactionManagement_Pub", false},           // row 26, key 27, new
-        {"FactionManagement_Forge", false},         // row 27, key 28, new
-        {"FactionManagement_Clothier", false},      // row 28, key 29, new
-        {"FactionManagementWithoutHousing", false}, // row 29, key 23
-        {"InsectStorage", false},                   // row 30, key 22, new
-        {"MiniGameFake", false},                    // row 31, key 107
-        {"RemoteCatchControl", false},              // row 32, key 108
+        {"Detect", false, true},                           // row 0, key 1
+        {"Detect_Damian", false, true},                    // row 1, key 11
+        {"Detect_Oongka", false, true},                    // row 2, key 12
+        {"Detect_Lantern", false, false},                  // row 3, key 103: a conversation
+        {"Detect_InteractionAim_NoLantern", false, false}, // row 4, key 110: the same, no lantern
+        {"Detect_Ship", false, false},                     // row 5, key 104
+        {"Detect_UnderWaterSonar", false, false},          // row 6, key 120, new in 3392
+        {"SwordFlash", true, false},                       // row 7, key 105
+        {"Anamorphic", false, false},                      // row 8, key 2
+        {"Knowledge", false, false},                       // row 9, key 3
+        {"Hacking", false, false},                         // row 10, key 4
+        {"AnimalTracking", false, false},                  // row 11, key 5
+        {"FindCollect", false, false},                     // row 12, key 6
+        {"FindMine", false, false},                        // row 13, key 10
+        {"ReadMemory", false, false},                      // row 14, key 102
+        {"ReadMemory_NotMoveLimit", false, false},         // row 15, key 109
+        {"DetectTaeguk", false, true},                     // row 16, key 101
+        {"DetectTaeguk_Damian", false, true},              // row 17, key 111
+        {"DetectTaeguk_Oongka", false, true},              // row 18, key 112
+        {"Jijeongta", false, false},                       // row 19, key 7
+        {"Housing", false, false},                         // row 20, key 9
+        {"Housing_Island", false, false},                  // row 21, key 24
+        {"Housing_Castle", false, false},                  // row 22, key 25, new
+        {"Pond", false, false},                            // row 23, key 20
+        {"FactionManagement", false, false},               // row 24, key 21
+        {"FactionManagement_Sawmill", false, false},       // row 25, key 26, new
+        {"FactionManagement_Pub", false, false},           // row 26, key 27, new
+        {"FactionManagement_Forge", false, false},         // row 27, key 28, new
+        {"FactionManagement_Clothier", false, false},      // row 28, key 29, new
+        {"FactionManagementWithoutHousing", false, false}, // row 29, key 23
+        {"InsectStorage", false, false},                   // row 30, key 22, new
+        {"MiniGameFake", false, false},                    // row 31, key 107
+        {"RemoteCatchControl", false, false},              // row 32, key 108
     };
     static_assert(sizeof(kModes) / sizeof(kModes[0]) == gs::sig::kSpecialModeRows, "one entry per row");
 
@@ -246,7 +259,7 @@ namespace gs::aim
         if (g_modeRows.load() != gs::sig::kSpecialModeRows) return true;
         const uint16_t id = *reinterpret_cast<const uint16_t*>(sp + kOff_Special_Mode);
         const Mode* m = FindMode(id);
-        if (!m || m->detection)
+        if (!m || m->flash)
         {
             g_lastRefused.store(0xFFFFFFFF);   // so the next refusal is said again
             return true;
@@ -254,8 +267,14 @@ namespace gs::aim
         // Said once each time the refused mode changes, so a conversation
         // shows up as one line and a wrong call here is plain in a report.
         if (g_lastRefused.exchange(id) != id && g_refusedLogsLeft.fetch_sub(1) > 0)
-            GS_LOG("[flash] the special mode flag is up for %s (row %u), which is not the flash, so the "
-                   "automatic marker leaves it alone", m->name, static_cast<unsigned>(id));
+        {
+            if (m->focus)
+                GS_LOG("[flash] the special mode flag is up for %s (row %u), a Focus mode and not Blinding "
+                       "Flash, so the automatic marker leaves it alone", m->name, static_cast<unsigned>(id));
+            else
+                GS_LOG("[flash] the special mode flag is up for %s (row %u), which is not the flash, so the "
+                       "automatic marker leaves it alone", m->name, static_cast<unsigned>(id));
+        }
         return false;
     }
 

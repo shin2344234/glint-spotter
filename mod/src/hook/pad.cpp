@@ -307,12 +307,19 @@ namespace gs::pad
             g_playFrom = now;
             fresh = true;
         }
+        uint32_t lateMs = 0;   // how long past its due time the motors are being stopped
         if (g_playing)
         {
             const uint32_t on = g_buzzOn.load();
             const uint32_t period = on + g_buzzOff.load();
+            const uint32_t count = g_buzzCount.load();
             const uint32_t elapsed = now - g_playFrom;
-            want = period != 0 && elapsed / period < g_buzzCount.load() && elapsed % period < on;
+            want = period != 0 && elapsed / period < count && elapsed % period < on;
+            if (!want && period != 0 && count != 0)
+            {
+                const uint32_t pulse = elapsed / period < count ? elapsed / period : count - 1;
+                lateMs = elapsed - pulse * period - on;
+            }
         }
         // A new pattern can start while the motors run; its strength is sent
         // even though on stays on. While on, it is sent again every pass.
@@ -372,6 +379,11 @@ namespace gs::pad
                    g_gameRaised.load(std::memory_order_relaxed) - g_raisedAtStart,
                    last >> 16, last & 0xFFFF);
         }
+        // A pulse stopped well after its time is a pad that buzzed on longer
+        // than asked, which is what GitHub #47 felt.
+        if (ended && lateMs > 100)
+            GS_LOG("pad: the buzz was stopped %u ms after it was due, so the motors ran that much longer "
+                   "than asked", lateMs);
         if (!ok && !g_sendFailSaid && !(fresh && want))
         {
             g_sendFailSaid = true;

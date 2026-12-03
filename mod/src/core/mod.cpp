@@ -44,6 +44,8 @@ namespace
     std::atomic<bool> g_stop{false};
     HANDLE g_thread = nullptr;
     HANDLE g_keyThread = nullptr;
+    HANDLE g_padThread = nullptr;
+    std::atomic<bool> g_padOwnThread{false};
     HANDLE g_tableThread = nullptr;
     HANDLE g_slotThread = nullptr;
     uint32_t g_startedMs = 0;
@@ -1131,6 +1133,35 @@ namespace
         return false;
     }
 
+    // The chord and the buzz. Pump is the only thing that turns the motors off
+    // again, and XInput holds whatever was last written, so a buzz lasts until
+    // Pump next runs. Through 1.1.45 it ran on the key thread between passes
+    // over the entity set, and one pass took 4.7 s in a 6 November session and
+    // 1.9 s two minutes into Seth's 26 November one, where the first pin's buzz
+    // started 1281 ms late. A pass that lands mid-buzz holds the motors on, and
+    // the guard raises the game's own writes to the buzz while it does. That is
+    // therks feeling a steady rumble for several seconds after a mark shortly
+    // after startup (GitHub #47). On a thread of its own nothing else holds it.
+    void PadStep()
+    {
+        gs::load::Timer t(gs::load::kPadPump);
+        // Whatever the ini's Chord names, held for Hold milliseconds.
+        if (gs::pad::ChordHeld(g_chord, g_chordHold, 0)) OnTrigger("the pad chord");
+        gs::pad::Pump();
+    }
+
+    DWORD WINAPI PadThread(LPVOID)
+    {
+        GS_LOG("pad: the chord and the buzz run on a thread of their own, so a slow pass over the "
+               "entity set can no longer hold a buzz on");
+        while (!g_stop.load())
+        {
+            PadStep();
+            Sleep(20);
+        }
+        return 0;
+    }
+
     DWORD WINAPI KeyThread(LPVOID)
     {
         bool wasDown = false;
@@ -1143,14 +1174,10 @@ namespace
             const bool down = (GetAsyncKeyState(static_cast<int>(g_key)) & 0x8000) != 0;
             if (down && !wasDown && !OtherModifierHeld(g_key)) OnTrigger("key");
             wasDown = down;
-            {
-                gs::load::Timer t(gs::load::kPadPump);
-                // Whatever the ini's Chord names, held for Hold milliseconds.
-                if (gs::pad::ChordHeld(g_chord, g_chordHold, 0)) OnTrigger("the pad chord");
-                gs::pad::Pump();
-                gs::chime::Pump();
-                gs::notice::Pump();
-            }
+            // Only when the pad's own thread could not be started.
+            if (!g_padOwnThread.load()) PadStep();
+            gs::chime::Pump();
+            gs::notice::Pump();
             // The entity set, off the game's thread. Twice a second is plenty:
             // an entity stays in the set twelve seconds after it was last seen.
             static uint32_t lastRefresh = 0;
@@ -1630,6 +1657,11 @@ namespace
         g_key = cfg.key;
         g_chord = cfg.chord;
         g_chordHold = cfg.holdMs;
+        // Before the key thread, so it never pumps the pad as well.
+        g_padThread = CreateThread(nullptr, 0, PadThread, nullptr, 0, nullptr);
+        g_padOwnThread.store(g_padThread != nullptr);
+        if (g_padThread) gs::load::AddThread("pad pump", g_padThread);
+        else GS_LOG_ERR("pad: no thread of its own, so the key thread pumps the pad and a slow pass can hold a buzz on");
         g_keyThread = CreateThread(nullptr, 0, KeyThread, nullptr, 0, nullptr);
         g_tableThread = CreateThread(nullptr, 0, TableThread, nullptr, 0, nullptr);
         gs::load::AddThread("key", g_keyThread);
@@ -1808,6 +1840,9 @@ namespace gs::Mod
         if (!processTerminating && g_thread) WaitForSingleObject(g_thread, 3000);
         if (!processTerminating && g_keyThread) WaitForSingleObject(g_keyThread, 1000);
         if (g_keyThread) { CloseHandle(g_keyThread); g_keyThread = nullptr; }
+        // Before pad::Stop, which puts the game's motor entries back.
+        if (!processTerminating && g_padThread) WaitForSingleObject(g_padThread, 1000);
+        if (g_padThread) { CloseHandle(g_padThread); g_padThread = nullptr; }
         if (!processTerminating && g_tableThread) WaitForSingleObject(g_tableThread, 2000);
         if (g_tableThread) { CloseHandle(g_tableThread); g_tableThread = nullptr; }
         // Before tick::Remove, so a swap cannot land after the slots go back.

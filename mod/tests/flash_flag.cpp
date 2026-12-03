@@ -102,16 +102,29 @@ int main()
     special.Mode(7);
     Expect("SwordFlash (row 7 on 3392, row 6 before it) reads as on", gs::aim::FlashActive());
     special.Mode(6);
-    Expect("Detect_UnderWaterSonar (row 6, new in 3392) reads as on with the rest of the Detect family",
-           gs::aim::FlashActive());
+    Expect("Detect_UnderWaterSonar (row 6, new in 3392) reads as off, since only SwordFlash is the flash",
+           !gs::aim::FlashActive());
+    special.Mode(5);
+    Expect("so does Detect_Ship (row 5)", !gs::aim::FlashActive());
     special.Mode(3);
     Expect("Detect_Lantern (row 3), which a conversation raised on 26 September, reads as off", !gs::aim::FlashActive());
     special.Mode(4);
     Expect("so does Detect_InteractionAim_NoLantern (row 4)", !gs::aim::FlashActive());
+    printf("-- Focus raises the Detect rows, and it is not Blinding Flash (GitHub #47) --\n");
     special.Mode(0);
-    Expect("plain Detect (row 0) reads as on", gs::aim::FlashActive());
+    Expect("plain Detect (row 0) reads as off", !gs::aim::FlashActive());
+    special.Mode(1);
+    Expect("Detect_Damian (row 1) reads as off", !gs::aim::FlashActive());
+    special.Mode(2);
+    Expect("Detect_Oongka (row 2) reads as off", !gs::aim::FlashActive());
     special.Mode(16);
-    Expect("DetectTaeguk (row 16) reads as on", gs::aim::FlashActive());
+    Expect("DetectTaeguk (row 16) reads as off", !gs::aim::FlashActive());
+    special.Mode(17);
+    Expect("DetectTaeguk_Damian (row 17) reads as off", !gs::aim::FlashActive());
+    special.Mode(18);
+    Expect("DetectTaeguk_Oongka (row 18) reads as off", !gs::aim::FlashActive());
+    special.Mode(7);
+    Expect("and SwordFlash straight after Focus reads as on again", gs::aim::FlashActive());
     special.Mode(30);
     Expect("InsectStorage (row 30, new in 3392) reads as off", !gs::aim::FlashActive());
     special.Mode(0x1234);
@@ -125,7 +138,7 @@ int main()
     gs::aim::SetModeTableRows(26);
     Expect("2976's 26-row table turns the check off, so Knowledge counts again", gs::aim::FlashActive());
     gs::aim::SetModeTableRows(33);
-    special.Mode(0);
+    special.Mode(7);   // SwordFlash, so the cases below read the flash itself
     Expect("names come from the game's table by row", gs::aim::ModeName(7) && strcmp(gs::aim::ModeName(7), "SwordFlash") == 0 &&
                                                          gs::aim::ModeName(9) && strcmp(gs::aim::ModeName(9), "Knowledge") == 0 &&
                                                          gs::aim::ModeName(33) == nullptr);
@@ -160,6 +173,8 @@ int main()
         memcpy(static_cast<uint8_t*>(page) + 0x08, &actorA, sizeof(actorA));
         const uint32_t on = kFlagOn;
         memcpy(static_cast<uint8_t*>(page) + 0x40, &on, sizeof(on));
+        const uint16_t swordFlash = 7;   // a fresh page reads row 0, which is Focus
+        memcpy(static_cast<uint8_t*>(page) + 0x30, &swordFlash, sizeof(swordFlash));
         gs::aim::SetSpecialComponent(sp);
         Expect("on while the page is there", gs::aim::FlashActive());
         VirtualFree(page, 0, MEM_RELEASE);
