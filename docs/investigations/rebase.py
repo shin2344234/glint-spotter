@@ -48,7 +48,7 @@ import capstone
 import numpy as np
 
 EXE = sys.argv[1] if len(sys.argv) > 1 else \
-    r"D:\SteamLibrary\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe"
+    r"E:\Steam\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe"
 IB = 0x140000000
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(os.path.join(HERE, "..", "..", "mod", "src", "game"))

@@ -9,7 +9,7 @@ Copied unchanged from Master Looter's docs/investigations on 10 September 2026
 so this mod carries its own copy.
 """
 import struct,sys,re
-EXE=r"D:\SteamLibrary\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe"
+EXE=r"E:\Steam\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe"
 IB=0x140000000
 def sections(data):
     pe=struct.unpack_from("<I",data,0x3C)[0]
