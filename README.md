@@ -9,7 +9,7 @@ all and press a button, and it pins that instead. The pin lands on the world
 map where the thing stands, so you can walk away and come back to it, and the
 map's own Remove Marker takes it off again when you are done.
 
-An ASI plugin for Crimson Desert, game version 2.06.01, exe 1.0.0.3850, the 30 November hotfix. Read the limitations
+An ASI plugin for Crimson Desert, game version 2.07.00, exe 1.0.0.3999. Read the limitations
 before you install it.
 
 ## What it does
@@ -203,9 +203,18 @@ behind a paid tier.
 
 ## Compatibility
 
-Built against Crimson Desert executable 1.0.0.3850, game version 2.06.01, the 30 November hotfix. It
-also runs on 2.06.00, exe 1.0.0.3840. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
+Built against Crimson Desert executable 1.0.0.3999, game version 2.07.00. It keeps the 3850 and
+3840 addresses, so it also runs on 2.06.01 and 2.06.00. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
 the last build made for it.
+
+New in 1.1.47. Game 2.07.00 took the class names out of the exe, all but
+2,208 of 15,805. The map roots, the alert root and the camera kept theirs, but
+the actor manager, the gimmick, detect, transform, special mode and status
+components, the pin messages and the two table managers lost them, and the
+mod had found every one of those by name. Each of those vtables was found again from the
+3850 class and is recorded in the plugin, which answers with the old name when
+a vtable has no locator. Every recorded address moved, and so did four fields
+on the gimmick component. Played on 3999 by the author.
 
 New in 1.1.46. Focus no longer marks glints, only Blinding Flash does. The
 controller buzz after a mark runs on its own thread now, so a slow scan can't
