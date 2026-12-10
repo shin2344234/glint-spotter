@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "core/load.h"
+#include "game/signatures.h"
 
 namespace
 {
@@ -127,7 +128,7 @@ namespace gs::rtti
     // is a pre-check and nothing more: the game frees memory on other threads,
     // and session five died between a Readable that said yes and the read that
     // followed it. Only a handler around the read itself closes that gap.
-    const char* VtableClassNameUnguarded(const void* vtable)
+    const char* LocatorName(const void* vtable)
     {
         if (!Readable(vtable, sizeof(void*))) return nullptr;
 
@@ -156,6 +157,24 @@ namespace gs::rtti
         const char* s = reinterpret_cast<const char*>(name);
         if (s[0] != '.' || s[1] != '?') return nullptr;
         return s;
+    }
+
+    const char* RecordedName(const void* vtable)
+    {
+        if (!gs::sig::Layout3999() || !vtable) return nullptr;
+        static const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+        const uintptr_t at = reinterpret_cast<uintptr_t>(vtable);
+        if (at < base) return nullptr;
+        for (const gs::sig::NoRttiVtable& e : gs::sig::kNoRttiVtables)
+            if (at - base == e.rva) return e.name;
+        return nullptr;
+    }
+
+    // The locator when the vtable has one, and 3999's record when it has not.
+    const char* VtableClassNameUnguarded(const void* vtable)
+    {
+        const char* n = LocatorName(vtable);
+        return n ? n : RecordedName(vtable);
     }
 
     const char* VtableClassName(const void* vtable)

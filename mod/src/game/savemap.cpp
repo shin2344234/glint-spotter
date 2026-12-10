@@ -108,16 +108,17 @@ namespace
 
     uintptr_t g_base = 0;
 
-    // The classes the route passes through, as recorded on 3392. Each is held
+    // The classes the route passes through, as recorded on 3999 (3850: 0x05E6B060, 0x05E6A5E0, 0x060FA878,
+    // 0x060FA698, 0x060F1E10), and as recorded on 3392 before that. Each is held
     // up against the running game's RTTI and found again by name when a patch
     // has moved it, which every patch so far has.
     struct Cls { uintptr_t rva; const char* name; uintptr_t va; };
     Cls g_cls[] = {
-        {0x05E6B060, ".?AVFieldGimmickSaveData@pa@@", 0},
-        {0x05E6A5E0, ".?AVFieldSaveData@pa@@", 0},
-        {0x060FA878, ".?AVServerActorManager@pa@@", 0},
-        {0x060FA698, ".?AVServerUserActor@pa@@", 0},
-        {0x060F1E10, ".?AVServerContentsMiscActorComponent@pa@@", 0},
+        {0x05E79E30, ".?AVFieldGimmickSaveData@pa@@", 0},
+        {0x05E78970, ".?AVFieldSaveData@pa@@", 0},
+        {0x060DEFF8, ".?AVServerActorManager@pa@@", 0},
+        {0x060DECC8, ".?AVServerUserActor@pa@@", 0},
+        {0x060D8290, ".?AVServerContentsMiscActorComponent@pa@@", 0},
     };
     enum { kRecord, kField, kServerManager, kServerUser, kContentsMisc, kClassCount };
     uintptr_t Vt(int i) { return g_cls[i].va; }
@@ -675,9 +676,15 @@ namespace
     // state with the one a state record names, reads mov ebx, [rbx+0x270] at
     // 0x00A2B4F8 on 3732 and mov ebx, [rbx+0x278] at 0x00A6A798 on 3840, in
     // 168 bytes that are otherwise the same.
-    constexpr uintptr_t kOff_LiveState = 0x278;
+    // 3999 moved it to +0x2A0: slot 57 is still 168 bytes and reads
+    // mov ebx, [rbx+0x2A0] (0x00A867C0) where 3850's read +0x278 (0x00A6A720).
+    constexpr uintptr_t kOff_LiveState = 0x2A0;
+    constexpr uintptr_t kOff3850_LiveState = 0x278;
     constexpr uintptr_t kOff3732_LiveState = 0x270;
-    uintptr_t LiveStateOff() { return gs::sig::NewLayout() ? kOff_LiveState : kOff3732_LiveState; }
+    uintptr_t LiveStateOff()
+    {
+        return gs::sig::Layout3999() ? kOff_LiveState : gs::sig::NewLayout() ? kOff3850_LiveState : kOff3732_LiveState;
+    }
 
     // Placements a loaded gimmick says are done, joined the same way records
     // are. Only ever added to the taken set, never taken out of it.

@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "game/rtti.h"
+#include "game/signatures.h"
 
 namespace
 {
@@ -39,6 +40,34 @@ namespace
             if (fn < base || fn >= base + size) break;
         }
         return n;
+    }
+}
+
+namespace
+{
+    // 3999 and later: the classes signatures.h records without a locator, as if
+    // the sweep had found them. A class the locators did name is not added twice.
+    size_t AddRecorded(const char* const* keywords, size_t keywordCount, gs::typescan::ClassInfo* out,
+                       size_t capacity, size_t found, uintptr_t base, size_t size)
+    {
+        if (!gs::sig::Layout3999()) return found;
+        for (const gs::sig::NoRttiVtable& e : gs::sig::kNoRttiVtables)
+        {
+            if (found >= capacity) break;
+            bool wanted = false;
+            for (size_t k = 0; k < keywordCount && !wanted; ++k) wanted = Contains(e.name, keywords[k]);
+            if (!wanted) continue;
+            bool have = false;
+            for (size_t i = 0; i < found && !have; ++i) have = strcmp(out[i].name, e.name) == 0;
+            if (have) continue;
+            gs::typescan::ClassInfo& ci = out[found++];
+            ci = gs::typescan::ClassInfo{};
+            strncpy_s(ci.name, sizeof(ci.name), e.name, _TRUNCATE);
+            ci.vtableVa = base + e.rva;
+            ci.vtableRva = static_cast<uint32_t>(e.rva);
+            ci.slots = CountSlots(ci.vtableVa, base, size);
+        }
+        return found;
     }
 }
 
@@ -104,7 +133,7 @@ namespace gs::typescan
             // collected up to here still stands.
         }
 
-        if (found == 0) return 0;
+        if (found == 0) return AddRecorded(keywords, keywordCount, out, capacity, 0, base, size);
 
         // Pass two: the vtable for each. MSVC puts the locator pointer one slot
         // before the vtable, so a qword equal to a locator address has the vtable
@@ -131,7 +160,7 @@ namespace gs::typescan
         {
         }
 
-        return found;
+        return AddRecorded(keywords, keywordCount, out, capacity, found, base, size);
     }
 
     int FindGlobals(uintptr_t vtable, uintptr_t* out, int cap)

@@ -18,6 +18,10 @@ namespace gs::rtti
     // Example return: ".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@"
     const char* VtableClassName(const void* vtable);
 
+    // The class recorded for a vtable that has no locator (signatures.h,
+    // kNoRttiVtables), or nullptr. Only answers on exe 3999 and later.
+    const char* RecordedName(const void* vtable);
+
     // True when the vtable names exactly this decorated class.
     bool VtableIs(const void* vtable, const char* decorated);
 

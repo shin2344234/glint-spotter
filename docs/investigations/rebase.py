@@ -123,7 +123,52 @@ def find_all_qword(value):
     return [r for r in (o2r(m.start()) for m in re.finditer(pat, d)) if r is not None]
 
 
+# 3999 stripped the RTTI of nearly every class this mod names (2,208 locators
+# left of 15,805; the three map roots, the alert root and the camera stayed).
+# These vtables were found without names: the 3850 vtable's slots translated
+# through funcdiff, the 3999 vtable starts taken from the lea sites that store a
+# vtable pointer, and the constructor that holds each class's lea. The evidence
+# is in patch-dlc\work\glint-spotter999 and catalog999\glint-spotter.md.
+NO_RTTI = {
+    "1.0.0.3999": {
+        ".?AVClientGimmickActorComponent@pa@@": 0x05BA0970,
+        ".?AVClientActorManager@pa@@": 0x05B9F1F8,
+        ".?AVClientActor@pa@@": 0x05B719B8,
+        ".?AVClientDetectActorComponent@pa@@": 0x05BA4DC8,
+        ".?AVClientKnowledgeActorComponent@pa@@": 0x05BA6AF0,
+        ".?AVClientMinimapActorComponent@pa@@": 0x05BA74F0,
+        ".?AVClientSpecialModeActorComponent@pa@@": 0x05B78B20,
+        ".?AVClientTransformSyncActorComponent@pa@@": 0x05BA7A08,
+        ".?AVClientUserActor@pa@@": 0x05B9ED20,
+        ".?AVClientStatusActorComponent@pa@@": 0x05B791A0,
+        ".?AVClientUserLoginActorComponent@pa@@": 0x05BAD668,
+        ".?AVClientCharacterControlActorComponent@pa@@": 0x05B9E7E0,
+        ".?AVClientChildOnlyInGameActor@pa@@": 0x05B70FC8,
+        ".?AVFieldGimmickSaveData@pa@@": 0x05E79E30,
+        ".?AVFieldSaveData@pa@@": 0x05E78970,
+        ".?AVLevelGimmickSceneObjectInfoManager@pa@@": 0x05DAE9B8,
+        ".?AVSpecialModeInfoManager@pa@@": 0x05DC0FA0,
+        ".?AVServerActorManager@pa@@": 0x060DEFF8,
+        ".?AVServerChildOnlyInGameActor@pa@@": 0x060D8E70,
+        ".?AVServerContentsMiscActorComponent@pa@@": 0x060D8290,
+        ".?AVServerUserActor@pa@@": 0x060DECC8,
+        ".?AVTrocTrCreateOrChangePinMarkerReq@pa@@": 0x060DDAF8,
+        ".?AVTrocTrRemovePinMarkerReq@pa@@": 0x060DDB70,
+        ".?AVTrocTrCreateOrChangePinMarkerAck@pa@@": 0x05BECF28,
+        ".?AVTrocTrRemovePinMarkerAck@pa@@": 0x05BECF40,
+        ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@": 0x060EA498,
+    },
+}
+
+
 def vtable_by_name(decorated):
+    v = _vtable_by_rtti(decorated)
+    if v is None:
+        v = NO_RTTI.get(version(), {}).get(decorated)
+    return v
+
+
+def _vtable_by_rtti(decorated):
     """The primary vtable of a class, from its decorated RTTI name."""
     name = decorated.encode("ascii")
     for m in re.finditer(re.escape(name) + b"\x00", d):
