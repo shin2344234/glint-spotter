@@ -159,6 +159,9 @@ NO_RTTI = {
         ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@": 0x060EA498,
     },
 }
+# 4014 left all of them where they were: each slot holds the same function, at
+# the same address or 0xD0 further on.
+NO_RTTI["1.0.0.4014"] = NO_RTTI["1.0.0.3999"]
 
 
 def vtable_by_name(decorated):

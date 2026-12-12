@@ -56,11 +56,15 @@
 // so a 3462 build on 3479 keeps its pins but cannot take the game's own
 // markers off.
 //
+// 4014, the patch of 11 December (2.07.01), moved five functions up by 0xD0
+// and nothing else this mod reads: every vtable, global, slot and offset is
+// where 3999 had it, so a value below marked 3999 holds on 4014 too.
+//
 // The full write-up is in FEASIBILITY.md.
 
 namespace gs::sig
 {
-    constexpr const char* kExeVersion = "1.0.0.3999";
+    constexpr const char* kExeVersion = "1.0.0.4014";
 
     // 3840, the 26 November patch, changed layouts the mod reads and left the
     // older builds' alone, so a few values come in two generations. The
@@ -127,7 +131,7 @@ namespace gs::sig
     // stub, which is why rebase.py finds the remover by that prologue rather
     // than by its index.
     constexpr int kSlotRemoveIcon = 175;
-    constexpr uintptr_t kRemoveIconBody = 0x0101A990;   // 3999; 0x00FFE410 on 3850; 3840; 0x00F96880 on 3732
+    constexpr uintptr_t kRemoveIconBody = 0x0101AA60;   // 4014; 0x0101A990 on 3999; 0x00FFE410 on 3850; 3840; 0x00F96880 on 3732
 
     // Who asked for a removal. Two functions call the same slot and only
     // one of them is the player pressing delete: the icon builder removes
@@ -265,8 +269,8 @@ namespace gs::sig
     // 2976 found them the same way: the create and the server remove moved by
     // 0x70, the upsert and the erase did not move, and the acknowledgements
     // still reach the submodule through +0x68 and +0x168.
-    constexpr uintptr_t kPinCreate       = 0x02CD8840;   // 3999; 0x02CBB720 on 3850; 0x02CBB810 on 3840; 0x02B8BE50 on 3732
-    constexpr uintptr_t kPinServerRemove = 0x02CD8D10;   // 3999; 0x02CBBBF0 on 3850; 0x02CBBCE0 on 3840; 0x02B8C320 on 3732
+    constexpr uintptr_t kPinCreate       = 0x02CD8910;   // 4014; 0x02CD8840 on 3999; 0x02CBB720 on 3850; 0x02CBB810 on 3840; 0x02B8BE50 on 3732
+    constexpr uintptr_t kPinServerRemove = 0x02CD8DE0;   // 4014; 0x02CD8D10 on 3999; 0x02CBBBF0 on 3850; 0x02CBBCE0 on 3840; 0x02B8C320 on 3732
     constexpr uint8_t   kPinCreatePrologue[15] = {
         0x4C, 0x89, 0x4C, 0x24, 0x20,   // mov [rsp+0x20], r9
         0x4C, 0x89, 0x44, 0x24, 0x18,   // mov [rsp+0x18], r8
@@ -335,7 +339,7 @@ namespace gs::sig
     constexpr int       kSlotCameraUpdate  = 3;
     constexpr int       kSlotCameraUpdate3732 = 2;
     constexpr int       kSlotCameraScan    = 8;
-    constexpr uintptr_t kCameraTPSUpdate   = 0x0148E140;   // 3999; 0x01468160 on 3850; 0x01468270 on 3840; 0x013E19C0 on 3732
+    constexpr uintptr_t kCameraTPSUpdate   = 0x0148E210;   // 4014; 0x0148E140 on 3999; 0x01468160 on 3850; 0x01468270 on 3840; 0x013E19C0 on 3732
     constexpr uint8_t   kCameraUpdatePrologue[22] = {
         0x48, 0x8B, 0xC4,                         // mov rax, rsp
         0x48, 0x89, 0x58, 0x08,                   // mov [rax+8], rbx
@@ -697,7 +701,7 @@ constexpr uintptr_t kGimmickVtable         = 0x05BA0970;   // 3999; 0x05B57180 o
     // and normal out) and what it uses. Found at runtime by byte pattern, with
     // the facade and the frame offset decoded from its own RIP-relative
     // operands; these are the fallback and the record.
-    constexpr uintptr_t kRayCastWrapper   = 0x03F03510;   // 3999; 0x03ED57F0 on 3850; 0x03ED58E0 on 3840; 0x03D75670 on 3732
+    constexpr uintptr_t kRayCastWrapper   = 0x03F035E0;   // 4014; 0x03F03510 on 3999; 0x03ED57F0 on 3850; 0x03ED58E0 on 3840; 0x03D75670 on 3732
     constexpr uintptr_t kPhysicsFacade    = 0x06EB8180;   // 3999; 0x070BE188 on 3850; 3840; 0x06F1A290 on 3732
     constexpr uintptr_t kPhysicsFrameOff  = 0x07091F70;   // 3999; 0x073DCA70 on 3850; 0x073DCAF0 on 3840; 0x07237470 on 3732
     constexpr int       kSlotCastRay      = 61;   // still 61 on 3392: the wrapper calls [rax+0x1E8]
