@@ -9,7 +9,7 @@ all and press a button, and it pins that instead. The pin lands on the world
 map where the thing stands, so you can walk away and come back to it, and the
 map's own Remove Marker takes it off again when you are done.
 
-An ASI plugin for Crimson Desert, game version 2.07.00, exe 1.0.0.3999. Read the limitations
+An ASI plugin for Crimson Desert, game version 2.07.01, exe 1.0.0.4014. Read the limitations
 before you install it.
 
 ## What it does
@@ -203,9 +203,14 @@ behind a paid tier.
 
 ## Compatibility
 
-Built against Crimson Desert executable 1.0.0.3999, game version 2.07.00. It keeps the 3850 and
-3840 addresses, so it also runs on 2.06.01 and 2.06.00. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
+Built against Crimson Desert executable 1.0.0.4014, game version 2.07.01. It keeps the 3999,
+3850 and 3840 addresses, so it also runs on 2.07.00, 2.06.01 and 2.06.00. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
 the last build made for it.
+
+New in 1.1.48. The 4014 addresses are recorded in the mod. 1.1.47 finds the
+moved ones by searching, so it may already work for you on 2.07.01. This one is
+checked against the 4014 exe and not tested in play. If you play it on 4014,
+please say how it went, working or not.
 
 New in 1.1.47. Game 2.07.00 took the class names out of the exe, all but
 2,208 of 15,805. The map roots, the alert root and the camera kept theirs, but
