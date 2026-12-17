@@ -51,8 +51,11 @@ namespace
                        size_t capacity, size_t found, uintptr_t base, size_t size)
     {
         if (!gs::sig::Layout3999()) return found;
-        for (const gs::sig::NoRttiVtable& e : gs::sig::kNoRttiVtables)
+        size_t tableN = 0;
+        const gs::sig::NoRttiVtable* table = gs::sig::NoRttiTable(tableN);
+        for (size_t t = 0; t < tableN; ++t)
         {
+            const gs::sig::NoRttiVtable& e = table[t];
             if (found >= capacity) break;
             bool wanted = false;
             for (size_t k = 0; k < keywordCount && !wanted; ++k) wanted = Contains(e.name, keywords[k]);

@@ -165,8 +165,10 @@ namespace gs::rtti
         static const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
         const uintptr_t at = reinterpret_cast<uintptr_t>(vtable);
         if (at < base) return nullptr;
-        for (const gs::sig::NoRttiVtable& e : gs::sig::kNoRttiVtables)
-            if (at - base == e.rva) return e.name;
+        size_t n = 0;
+        const gs::sig::NoRttiVtable* table = gs::sig::NoRttiTable(n);
+        for (size_t i = 0; i < n; ++i)
+            if (at - base == table[i].rva) return table[i].name;
         return nullptr;
     }
 

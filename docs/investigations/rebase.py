@@ -162,6 +162,37 @@ NO_RTTI = {
 # 4014 left all of them where they were: each slot holds the same function, at
 # the same address or 0xD0 further on.
 NO_RTTI["1.0.0.4014"] = NO_RTTI["1.0.0.3999"]
+NO_RTTI["1.0.0.4090"] = {
+    # 4090 moved every vtable. Found by vtfind2.py (slots carried through the function
+    # matcher, votes for the start that owns them) and vtctor2.py (the lea order in the
+    # translated constructors); patch-dlc\\work\\glint-spotter\\4090 and catalog\\4090.
+    ".?AVClientGimmickActorComponent@pa@@": 0x05BA3A38,
+    ".?AVClientActorManager@pa@@": 0x05BA22C0,
+    ".?AVClientActor@pa@@": 0x05B74A40,
+    ".?AVClientDetectActorComponent@pa@@": 0x05BA7E80,
+    ".?AVClientKnowledgeActorComponent@pa@@": 0x05BA9BA0,
+    ".?AVClientMinimapActorComponent@pa@@": 0x05BAA5A0,
+    ".?AVClientSpecialModeActorComponent@pa@@": 0x05B7BBC0,
+    ".?AVClientTransformSyncActorComponent@pa@@": 0x05BAAAB8,
+    ".?AVClientUserActor@pa@@": 0x05BA1DE8,
+    ".?AVClientStatusActorComponent@pa@@": 0x05B7C248,
+    ".?AVClientUserLoginActorComponent@pa@@": 0x05BB0710,
+    ".?AVClientCharacterControlActorComponent@pa@@": 0x05BA18A8,
+    ".?AVClientChildOnlyInGameActor@pa@@": 0x05B74048,
+    ".?AVFieldGimmickSaveData@pa@@": 0x05E7DAB8,
+    ".?AVFieldSaveData@pa@@": 0x05E7BB98,
+    ".?AVLevelGimmickSceneObjectInfoManager@pa@@": 0x05DB26B0,
+    ".?AVSpecialModeInfoManager@pa@@": 0x05DC4C10,
+    ".?AVServerActorManager@pa@@": 0x060E2B08,
+    ".?AVServerChildOnlyInGameActor@pa@@": 0x060DC5E0,
+    ".?AVServerContentsMiscActorComponent@pa@@": 0x060DBEF8,
+    ".?AVServerUserActor@pa@@": 0x060E2930,
+    ".?AVTrocTrCreateOrChangePinMarkerReq@pa@@": 0x060E1958,
+    ".?AVTrocTrRemovePinMarkerReq@pa@@": 0x060E1910,
+    ".?AVTrocTrCreateOrChangePinMarkerAck@pa@@": 0x05BEFFA8,
+    ".?AVTrocTrRemovePinMarkerAck@pa@@": 0x05BEFFC0,
+    ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@": 0x060EDC88,
+}
 
 
 def vtable_by_name(decorated):
@@ -665,6 +696,15 @@ def main():
         report(k, vts[k], rec(k), "RTTI " + name)
     pick = ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@"
     report("kPickUpVtableRva", vtable_by_name(pick), rec("kPickUpVtableRva", PICKUP), "RTTI %s (pickup.cpp)" % pick)
+
+    # signatures.h's own table of the classes with no locator, for this build,
+    # held up against what was just found by name.
+    tab = "kNoRttiVtables4090" if version() >= "1.0.0.4090" else "kNoRttiVtables"
+    blk = re.search(r"%s\[\]\s*=\s*\{(.*?)\};" % tab, SIG, re.S).group(1)
+    rec_tab = dict((n, int(v, 16)) for v, n in re.findall(r'\{(0x[0-9A-Fa-f]+), "(\.\?AV[^"]+)"\}', blk))
+    bad = [n for n, v in rec_tab.items() if vtable_by_name(n) != v]
+    check("%s holds %d classes and each is what this script finds%s" % (
+        tab, len(rec_tab), "" if not bad else ": differs for " + ", ".join(bad)), not bad and len(rec_tab) == 26)
 
     print("\nsavemap.cpp classes")
     for rva, name in re.findall(r'\{(0x[0-9A-Fa-f]+), "(\.\?AV[^"]+)", 0\}', SAVEMAP):

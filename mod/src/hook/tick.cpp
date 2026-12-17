@@ -48,7 +48,7 @@ namespace
     // sample before, and only the float fields that moved are logged. Position
     // shows up as fields that drift by walking speed; heading as one that
     // wraps around a circle. Everything else is noise to be filtered offline.
-    constexpr size_t kBytes = gs::sig::kRootControlSize;
+    constexpr size_t kBytes = gs::sig::kRootControlSize;   // the larger of the two sizes
     constexpr uint64_t kSampleTicks = 180;   // about 3 s at 60 Hz
     constexpr int kMaxLines = 32;
     uint8_t g_prev[kBytes];
@@ -158,10 +158,11 @@ namespace
     void Probe(const void* self)
     {
         uint8_t cur[kBytes];
-        if (!Snapshot(self, cur)) return;
+        const size_t bytes = gs::sig::RootControlSize();
+        if (!Snapshot(self, cur, bytes)) return;
         ++g_samples;
-        if (g_havePrev) Diff("root", g_prev, cur, kBytes);
-        memcpy(g_prev, cur, kBytes);
+        if (g_havePrev) Diff("root", g_prev, cur, bytes);
+        memcpy(g_prev, cur, bytes);
         g_havePrev = true;
 
         // The live position, the origin of any aim ray, read here where it

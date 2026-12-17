@@ -60,11 +60,19 @@
 // and nothing else this mod reads: every vtable, global, slot and offset is
 // where 3999 had it, so a value below marked 3999 holds on 4014 too.
 //
+// 4090, the patch of 17 December (2.07.02), moved the data this time: every
+// vtable, global and the physics facade moved by 0x3000 to 0x4100, the
+// section names changed again, and the root control grew from 0xDA0 to 0xDA8
+// bytes. No slot number and no struct offset moved (rebase.py, and shiftmap.py
+// on nine classes). The 26 vtables of classes without RTTI are the second
+// table below, picked by build, and the earlier table stays for 3999 and
+// 4014. Nothing here finds a section by name.
+//
 // The full write-up is in FEASIBILITY.md.
 
 namespace gs::sig
 {
-    constexpr const char* kExeVersion = "1.0.0.4014";
+    constexpr const char* kExeVersion = "1.0.0.4090";
 
     // 3840, the 26 November patch, changed layouts the mod reads and left the
     // older builds' alone, so a few values come in two generations. The
@@ -89,11 +97,16 @@ namespace gs::sig
     constexpr unsigned kBuild3999 = 3999;
     inline bool Layout3999() { return g_build == 0 || g_build >= kBuild3999; }
 
+    // 2.07.02, exe 1.0.0.4090, moved every vtable and grew the root control by
+    // eight bytes. 4014 and older keep the earlier values.
+    constexpr unsigned kBuild4090 = 4090;
+    inline bool Layout4090() { return g_build == 0 || g_build >= kBuild4090; }
+
     // The two root UI controls that own every map icon. Slot 36 is the per frame
     // update, slot 174 creates an icon (35 and 170 through 2976). The vtables are also found by RTTI at
     // runtime when these are stale.
-    constexpr uintptr_t kWorldMapVtable = 0x05C5CD88;   // 3999; 0x05C19A20 on 3850; 0x05C19A30 on 3840; 0x05A8CCA0 on 3732
-    constexpr uintptr_t kMiniMapVtable  = 0x05C61FA8;   // 3999; 0x05C1F678 on 3850; 0x05C1F688 on 3840; 0x05A91AA0 on 3732
+    constexpr uintptr_t kWorldMapVtable = 0x05C603D8;   // 4090; 0x05C5CD88 on 3999 and 4014; 0x05C19A20 on 3850; 0x05C19A30 on 3840; 0x05A8CCA0 on 3732
+    constexpr uintptr_t kMiniMapVtable  = 0x05C640A8;   // 4090; 0x05C61FA8 on 3999 and 4014; 0x05C1F678 on 3850; 0x05C1F688 on 3840; 0x05A91AA0 on 3732
 
     constexpr const char* kWorldMapClass = ".?AVUIGamePlayControlRootWorldMap@uiCommonScript@pa@@";
     constexpr const char* kMiniMapClass  = ".?AVUIGamePlayControlRootMiniMap@uiCommonScript@pa@@";
@@ -131,7 +144,7 @@ namespace gs::sig
     // stub, which is why rebase.py finds the remover by that prologue rather
     // than by its index.
     constexpr int kSlotRemoveIcon = 175;
-    constexpr uintptr_t kRemoveIconBody = 0x0101AA60;   // 4014; 0x0101A990 on 3999; 0x00FFE410 on 3850; 3840; 0x00F96880 on 3732
+    constexpr uintptr_t kRemoveIconBody = 0x0101B2A0;   // 4090; 0x0101AA60 on 4014; 0x0101A990 on 3999; 0x00FFE410 on 3850; 3840; 0x00F96880 on 3732
 
     // Who asked for a removal. Two functions call the same slot and only
     // one of them is the player pressing delete: the icon builder removes
@@ -166,7 +179,7 @@ namespace gs::sig
     // 3392 grew the vtable to 172 slots and the function moved to slot 146,
     // 0x01162560, 984 bytes, still naming the same three strings. 144 is the
     // ret 0 stub.
-    constexpr uintptr_t kAlertRootVtable = 0x05CB5B30;   // 3999; 0x05C73210 on 3850; 0x05C73220 on 3840; 0x05AE45E0 on 3732
+    constexpr uintptr_t kAlertRootVtable = 0x05CB95F0;   // 4090; 0x05CB5B30 on 3999 and 4014; 0x05C73210 on 3850; 0x05C73220 on 3840; 0x05AE45E0 on 3732
     constexpr const char* kAlertRootClass = ".?AVUIGamePlayControlRootAlertSystem@uiCommonScript@pa@@";
     constexpr int kSlotAlertCall = 146;   // of 172
 
@@ -201,7 +214,7 @@ namespace gs::sig
     //            struct { const void* records; int32 count; }*)
     //
     // Find or insert by id, so calling it twice with one id is an update.
-    constexpr uintptr_t kPinUpsert = 0x005B16B0;   // 3999; 0x0059ABC0 on 3850; 3840; 0x0056A070 on 3732. (submodule, &err, kind, &{records, count})
+    constexpr uintptr_t kPinUpsert = 0x005B18B0;   // 4090; 0x005B16B0 on 3999 and 4014; 0x0059ABC0 on 3850; 3840; 0x0056A070 on 3732. (submodule, &err, kind, &{records, count})
     constexpr uint8_t   kPinUpsertPrologue[12] = {
         0x44, 0x88, 0x44, 0x24, 0x18,   // mov [rsp+0x18], r8b   the kind
         0x48, 0x89, 0x54, 0x24, 0x10,   // mov [rsp+0x10], rdx   the error out
@@ -220,7 +233,7 @@ namespace gs::sig
     // same arguments after the same actor gates and the same list walk in
     // 24-byte steps. These fifteen bytes are not unique in the image (149
     // hits), so they are only ever compared at this address.
-    constexpr uintptr_t kPinRemove = 0x005B1980;   // 3999; 0x0059AE90 on 3850; 3840; 0x0056A340 on 3732. (submodule, &err, &id, kind)
+    constexpr uintptr_t kPinRemove = 0x005B1B80;   // 4090; 0x005B1980 on 3999 and 4014; 0x0059AE90 on 3850; 3840; 0x0056A340 on 3732. (submodule, &err, &id, kind)
     constexpr uint8_t   kPinRemovePrologue2[15] = {
         0x48, 0x89, 0x5C, 0x24, 0x08,   // mov [rsp+0x08], rbx
         0x48, 0x89, 0x74, 0x24, 0x10,   // mov [rsp+0x10], rsi
@@ -269,8 +282,8 @@ namespace gs::sig
     // 2976 found them the same way: the create and the server remove moved by
     // 0x70, the upsert and the erase did not move, and the acknowledgements
     // still reach the submodule through +0x68 and +0x168.
-    constexpr uintptr_t kPinCreate       = 0x02CD8910;   // 4014; 0x02CD8840 on 3999; 0x02CBB720 on 3850; 0x02CBB810 on 3840; 0x02B8BE50 on 3732
-    constexpr uintptr_t kPinServerRemove = 0x02CD8DE0;   // 4014; 0x02CD8D10 on 3999; 0x02CBBBF0 on 3850; 0x02CBBCE0 on 3840; 0x02B8C320 on 3732
+    constexpr uintptr_t kPinCreate       = 0x02CDB120;   // 4090; 0x02CD8910 on 4014; 0x02CD8840 on 3999; 0x02CBB720 on 3850; 0x02CBB810 on 3840; 0x02B8BE50 on 3732
+    constexpr uintptr_t kPinServerRemove = 0x02CDB5F0;   // 4090; 0x02CD8DE0 on 4014; 0x02CD8D10 on 3999; 0x02CBBBF0 on 3850; 0x02CBBCE0 on 3840; 0x02B8C320 on 3732
     constexpr uint8_t   kPinCreatePrologue[15] = {
         0x4C, 0x89, 0x4C, 0x24, 0x20,   // mov [rsp+0x20], r9
         0x4C, 0x89, 0x44, 0x24, 0x18,   // mov [rsp+0x18], r8
@@ -283,7 +296,7 @@ namespace gs::sig
     // Clear and the create keeps fifteen markers, set and it keeps five
     // hundred. Read only, and only so the log can say which cap applies. It is
     // the one cmp byte ptr [rip+...] inside the create.
-    constexpr uintptr_t kPinOnlineFlag   = 0x07016E38;   // 3999; 0x07362958 on 3850; 0x073629D8 on 3840; 0x071BDD88 on 3732
+    constexpr uintptr_t kPinOnlineFlag   = 0x0701AEF8;   // 4090; 0x07016E38 on 3999 and 4014; 0x07362958 on 3850; 0x073629D8 on 3840; 0x071BDD88 on 3732
     constexpr uintptr_t kOff_Pin_Owner   = 0x08;   // submodule + 8, the notify target
 
     // And the map's end of it: what the world map does when it is told a
@@ -321,14 +334,18 @@ namespace gs::sig
     // bound. 2944's factory at 0x00EC5AB0 asks for 0xC58, and so does 2976's.
     // 3392's asks for 0xD98 (mov ecx, 0xd98 at 0x0107FCFC), and so does 3424's.
     // 3446's asks for 0xDA0. Only the diff probe in tick.cpp reads this many.
-    constexpr size_t kRootControlSize = 0xDA0;
+    // What the root control's factory allocates: 0xDA8 on 4090, 0xDA0 from 3446
+    // to 4014. Both map roots. The diff probe's buffer is the larger.
+    constexpr size_t kRootControlSize = 0xDA8;
+    constexpr size_t kRootControlSize4014 = 0xDA0;
+    inline size_t RootControlSize() { return Layout4090() ? kRootControlSize : kRootControlSize4014; }
 
     // The third person camera mode: sixteen slots, slot 2 is Update(this, dt).
     // Slot 2's function is checked by its first bytes, not its address: the
     // update starts by reading the fade weight at this+0x338 and that read is
     // unique in the image. 3392 moved the weight to +0x358; the vtable is
     // still sixteen slots and the update still 290 bytes.
-    constexpr uintptr_t kCameraTPSVtable   = 0x05CF07C8;   // 3999; 0x05CB3210 on 3850; 0x05CB3248 on 3840; 0x05B23C48 on 3732
+    constexpr uintptr_t kCameraTPSVtable   = 0x05CF42F8;   // 4090; 0x05CF07C8 on 3999 and 4014; 0x05CB3210 on 3850; 0x05CB3248 on 3840; 0x05B23C48 on 3732
     constexpr const char* kCameraTPSClass  = ".?AVPlayerCameraTPSMode@gameClientScript@pa@@";
     // 3840 put a new virtual in at slot 2 (456 bytes, reads +0x18C and the
     // frame global first) and the update went to slot 3 with the same 290
@@ -339,7 +356,7 @@ namespace gs::sig
     constexpr int       kSlotCameraUpdate  = 3;
     constexpr int       kSlotCameraUpdate3732 = 2;
     constexpr int       kSlotCameraScan    = 8;
-    constexpr uintptr_t kCameraTPSUpdate   = 0x0148E210;   // 4014; 0x0148E140 on 3999; 0x01468160 on 3850; 0x01468270 on 3840; 0x013E19C0 on 3732
+    constexpr uintptr_t kCameraTPSUpdate   = 0x014907C0;   // 4090; 0x0148E210 on 4014; 0x0148E140 on 3999; 0x01468160 on 3850; 0x01468270 on 3840; 0x013E19C0 on 3732
     constexpr uint8_t   kCameraUpdatePrologue[22] = {
         0x48, 0x8B, 0xC4,                         // mov rax, rsp
         0x48, 0x89, 0x58, 0x08,                   // mov [rax+8], rbx
@@ -394,7 +411,7 @@ namespace gs::sig
 // on 3527 and 3549 to 0x071C3F10, on 3576 to 0x071C6130, on 3663 to
 // 0x0724AD78. Since 3663 the plugin reads that store itself at startup
 // (game/locate.cpp) and uses this value only when RTTI cannot name the class.
-constexpr uintptr_t kLgsoManagerGlobal = 0x070ABBC8;   // 3999; 0x073F63B0 on 3850; 0x073F6430 on 3840; 0x07250EF8 on 3732
+constexpr uintptr_t kLgsoManagerGlobal = 0x070AFC88;   // 4090; 0x070ABBC8 on 3999 and 4014; 0x073F63B0 on 3850; 0x073F6430 on 3840; 0x07250EF8 on 3732
 
 // The special mode table's manager, SpecialModeStaticInfo. Its setter is
 // RVA 0x0184C820, mov qword ptr [rip + 0x05521BC1], rcx ; ret, which writes
@@ -414,7 +431,7 @@ constexpr uintptr_t kLgsoManagerGlobal = 0x070ABBC8;   // 3999; 0x073F63B0 on 38
 // row count moved to +0x28 with the container change described at
 // kOff_Lgso_Count, and the plugin finds the global through the setter at
 // startup the same way as the level gimmick one.
-constexpr uintptr_t kSpecialModeManagerGlobal = 0x070ABBE0;   // 3999; 0x073F63D0 on 3850; 0x073F6450 on 3840; 0x07250F10 on 3732
+constexpr uintptr_t kSpecialModeManagerGlobal = 0x070AFCA0;   // 4090; 0x070ABBE0 on 3999 and 4014; 0x073F63D0 on 3850; 0x073F6450 on 3840; 0x07250F10 on 3732
 constexpr uint32_t kSpecialModeRows = 33;
 
 // Globals that hold the ClientActorManager. The startup scan for them reads the
@@ -496,7 +513,9 @@ constexpr uint32_t kSpecialModeRows = 33;
 // patch-dlc\work\glint-spotter\3999). One reference only, so it is a guess
 // until a log says "manager ... via global +0x70A6FD0"; the recorded globals
 // are checked against the manager's vtable before they are believed.
-constexpr uintptr_t kActorManagerGlobals[] = {0x070A6FD0, 0x073F17B0, 0x073F1830};
+// 4090's is 0x070AB090, three of three references carried over by globs.py
+// (patch-dlc\work\glint-spotter\4090); 0x070A6FD0 stays for 3999 and 4014.
+constexpr uintptr_t kActorManagerGlobals[] = {0x070AB090, 0x070A6FD0, 0x073F17B0, 0x073F1830};
 // 3663 changed the container every static table sits in, this one and the
 // special mode table alike. +0x08 now holds the table's name, the row count
 // is the u32 at +0x28, and the rows are 0x18-byte entries in an array whose
@@ -577,7 +596,7 @@ constexpr uintptr_t kOff_LgsoData_Stride   = 0xC0;
 constexpr uintptr_t kOff_LgsoData_Transform = 0x54;
 constexpr uintptr_t kOff_Transform_Pos      = 0x10;   // after the quaternion
 
-constexpr uintptr_t kGimmickVtable         = 0x05BA0970;   // 3999; 0x05B57180 on 3850; 0x05B57190 on 3840; 0x059C8840 on 3732
+constexpr uintptr_t kGimmickVtable         = 0x05BA3A38;   // 4090; 0x05BA0970 on 3999 and 4014; 0x05B57180 on 3850; 0x05B57190 on 3840; 0x059C8840 on 3732
     constexpr const char* kGimmickClass        = ".?AVClientGimmickActorComponent@pa@@";
     constexpr uintptr_t kOff_Comps_Gimmick     = 0x30;
     // 3840 grew the gimmick component by 0x28 above +0x430 and by smaller
@@ -701,9 +720,9 @@ constexpr uintptr_t kGimmickVtable         = 0x05BA0970;   // 3999; 0x05B57180 o
     // and normal out) and what it uses. Found at runtime by byte pattern, with
     // the facade and the frame offset decoded from its own RIP-relative
     // operands; these are the fallback and the record.
-    constexpr uintptr_t kRayCastWrapper   = 0x03F035E0;   // 4014; 0x03F03510 on 3999; 0x03ED57F0 on 3850; 0x03ED58E0 on 3840; 0x03D75670 on 3732
-    constexpr uintptr_t kPhysicsFacade    = 0x06EB8180;   // 3999; 0x070BE188 on 3850; 3840; 0x06F1A290 on 3732
-    constexpr uintptr_t kPhysicsFrameOff  = 0x07091F70;   // 3999; 0x073DCA70 on 3850; 0x073DCAF0 on 3840; 0x07237470 on 3732
+    constexpr uintptr_t kRayCastWrapper   = 0x03F05E90;   // 4090; 0x03F035E0 on 4014; 0x03F03510 on 3999; 0x03ED57F0 on 3850; 0x03ED58E0 on 3840; 0x03D75670 on 3732
+    constexpr uintptr_t kPhysicsFacade    = 0x06EBC180;   // 4090; 0x06EB8180 on 3999 and 4014; 0x070BE188 on 3850; 3840; 0x06F1A290 on 3732
+    constexpr uintptr_t kPhysicsFrameOff  = 0x07096030;   // 4090; 0x07091F70 on 3999 and 4014; 0x073DCA70 on 3850; 0x073DCAF0 on 3840; 0x07237470 on 3732
     constexpr int       kSlotCastRay      = 61;   // still 61 on 3392: the wrapper calls [rax+0x1E8]
 
     // The vtables of the classes 3999 has no RTTI for, found by what is in
@@ -715,6 +734,7 @@ constexpr uintptr_t kGimmickVtable         = 0x05BA0970;   // 3999; 0x05B57180 o
     // has no locator, and game/typescan.cpp lists them beside the locators it
     // finds. Used only on 3999 and later.
     struct NoRttiVtable { uintptr_t rva; const char* name; };
+    // 3999 and 4014: the vtables did not move between them.
     constexpr NoRttiVtable kNoRttiVtables[] = {
         {0x05BA0970, ".?AVClientGimmickActorComponent@pa@@"},
         {0x05B9F1F8, ".?AVClientActorManager@pa@@"},
@@ -743,4 +763,58 @@ constexpr uintptr_t kGimmickVtable         = 0x05BA0970;   // 3999; 0x05B57180 o
         {0x05BECF40, ".?AVTrocTrRemovePinMarkerAck@pa@@"},
         {0x060EA498, ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@"},
     };
+
+    // 4090: the same classes at their new places. vtfind2.py carries each old
+    // vtable's slot functions through the function matcher and counts the
+    // slots that land in one candidate; vtctor2.py reads the order of the lea
+    // loads in the translated constructors. Where the two disagreed, what the
+    // class does decided: slot 2 of each pin message calls the function with
+    // the recorded prologue, the two managers' slot 2 store a global, the
+    // gimmick, the contents misc component and the pick up message keep
+    // behaviour rebase.py checks (patch-dlc\catalog\4090\glint-spotter.md).
+    constexpr NoRttiVtable kNoRttiVtables4090[] = {
+        {0x05BA3A38, ".?AVClientGimmickActorComponent@pa@@"},
+        {0x05BA22C0, ".?AVClientActorManager@pa@@"},
+        {0x05B74A40, ".?AVClientActor@pa@@"},
+        {0x05BA7E80, ".?AVClientDetectActorComponent@pa@@"},
+        {0x05BA9BA0, ".?AVClientKnowledgeActorComponent@pa@@"},
+        {0x05BAA5A0, ".?AVClientMinimapActorComponent@pa@@"},
+        {0x05B7BBC0, ".?AVClientSpecialModeActorComponent@pa@@"},
+        {0x05BAAAB8, ".?AVClientTransformSyncActorComponent@pa@@"},
+        {0x05BA1DE8, ".?AVClientUserActor@pa@@"},
+        {0x05B7C248, ".?AVClientStatusActorComponent@pa@@"},
+        {0x05BB0710, ".?AVClientUserLoginActorComponent@pa@@"},
+        {0x05BA18A8, ".?AVClientCharacterControlActorComponent@pa@@"},
+        {0x05B74048, ".?AVClientChildOnlyInGameActor@pa@@"},
+        {0x05E7DAB8, ".?AVFieldGimmickSaveData@pa@@"},
+        {0x05E7BB98, ".?AVFieldSaveData@pa@@"},
+        {0x05DB26B0, ".?AVLevelGimmickSceneObjectInfoManager@pa@@"},
+        {0x05DC4C10, ".?AVSpecialModeInfoManager@pa@@"},
+        {0x060E2B08, ".?AVServerActorManager@pa@@"},
+        {0x060DC5E0, ".?AVServerChildOnlyInGameActor@pa@@"},
+        {0x060DBEF8, ".?AVServerContentsMiscActorComponent@pa@@"},
+        {0x060E2930, ".?AVServerUserActor@pa@@"},
+        {0x060E1958, ".?AVTrocTrCreateOrChangePinMarkerReq@pa@@"},
+        {0x060E1910, ".?AVTrocTrRemovePinMarkerReq@pa@@"},
+        {0x05BEFFA8, ".?AVTrocTrCreateOrChangePinMarkerAck@pa@@"},
+        {0x05BEFFC0, ".?AVTrocTrRemovePinMarkerAck@pa@@"},
+        {0x060EDC88, ".?AVTrocTrProcessPickUpItemOnceTimer@pa@@"},
+    };
+
+    // The table for the running build. Empty before 3999, which has locators.
+    inline const NoRttiVtable* NoRttiTable(size_t& count)
+    {
+        if (Layout4090())
+        {
+            count = sizeof(kNoRttiVtables4090) / sizeof(kNoRttiVtables4090[0]);
+            return kNoRttiVtables4090;
+        }
+        if (Layout3999())
+        {
+            count = sizeof(kNoRttiVtables) / sizeof(kNoRttiVtables[0]);
+            return kNoRttiVtables;
+        }
+        count = 0;
+        return kNoRttiVtables;
+    }
 }

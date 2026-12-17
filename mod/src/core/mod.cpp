@@ -135,7 +135,7 @@ namespace
     {
         if (strstr(decorated, "UIGamePlayControlRootWorldMap") ||
             strstr(decorated, "UIGamePlayControlRootMiniMap"))
-            return gs::sig::kRootControlSize;
+            return gs::sig::RootControlSize();
         if (strstr(decorated, "ClientActorManager")) return 0x200;
         return 0x100;
     }

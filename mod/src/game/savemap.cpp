@@ -108,17 +108,18 @@ namespace
 
     uintptr_t g_base = 0;
 
-    // The classes the route passes through, as recorded on 3999 (3850: 0x05E6B060, 0x05E6A5E0, 0x060FA878,
+    // The classes the route passes through, as recorded on 4090 (3999 and 4014: 0x05E79E30, 0x05E78970,
+    // 0x060DEFF8, 0x060DECC8, 0x060D8290; 3850: 0x05E6B060, 0x05E6A5E0, 0x060FA878,
     // 0x060FA698, 0x060F1E10), and as recorded on 3392 before that. Each is held
     // up against the running game's RTTI and found again by name when a patch
     // has moved it, which every patch so far has.
     struct Cls { uintptr_t rva; const char* name; uintptr_t va; };
     Cls g_cls[] = {
-        {0x05E79E30, ".?AVFieldGimmickSaveData@pa@@", 0},
-        {0x05E78970, ".?AVFieldSaveData@pa@@", 0},
-        {0x060DEFF8, ".?AVServerActorManager@pa@@", 0},
-        {0x060DECC8, ".?AVServerUserActor@pa@@", 0},
-        {0x060D8290, ".?AVServerContentsMiscActorComponent@pa@@", 0},
+        {0x05E7DAB8, ".?AVFieldGimmickSaveData@pa@@", 0},
+        {0x05E7BB98, ".?AVFieldSaveData@pa@@", 0},
+        {0x060E2B08, ".?AVServerActorManager@pa@@", 0},
+        {0x060E2930, ".?AVServerUserActor@pa@@", 0},
+        {0x060DBEF8, ".?AVServerContentsMiscActorComponent@pa@@", 0},
     };
     enum { kRecord, kField, kServerManager, kServerUser, kContentsMisc, kClassCount };
     uintptr_t Vt(int i) { return g_cls[i].va; }
