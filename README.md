@@ -9,7 +9,7 @@ all and press a button, and it pins that instead. The pin lands on the world
 map where the thing stands, so you can walk away and come back to it, and the
 map's own Remove Marker takes it off again when you are done.
 
-An ASI plugin for Crimson Desert, game version 2.07.01, exe 1.0.0.4014. Read the limitations
+An ASI plugin for Crimson Desert, game version 2.07.02, exe 1.0.0.4090. Read the limitations
 before you install it.
 
 ## What it does
@@ -203,9 +203,16 @@ behind a paid tier.
 
 ## Compatibility
 
-Built against Crimson Desert executable 1.0.0.4014, game version 2.07.01. It keeps the 3999,
-3850 and 3840 addresses, so it also runs on 2.07.00, 2.06.01 and 2.06.00. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
+Built against Crimson Desert executable 1.0.0.4090, game version 2.07.02. It keeps the 4014, 3999,
+3850 and 3840 addresses, so it also runs on 2.07.01, 2.07.00, 2.06.01 and 2.06.00. On game version 2.05.01, exe 1.0.0.3732, use 1.1.43, which is
 the last build made for it.
+
+New in 1.1.49. Game 2.07.02 moved all 26 class vtables the mod records by
+hand, so on 4090 1.1.48 would not find the pin calls, the save classes or the
+pick up message. The 4090 ones are recorded now, beside the 4014 and 3999 ones,
+and the mod picks the right set for the exe it runs on. Checked against the
+4090 exe and not tested in play. If you play it on 2.07.02, please say how it
+went, working or not.
 
 New in 1.1.48. The 4014 addresses are recorded in the mod. 1.1.47 finds the
 moved ones by searching, so it may already work for you on 2.07.01. This one is
