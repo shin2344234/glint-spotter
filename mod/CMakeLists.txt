@@ -2,8 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(GlintSpotter LANGUAGES CXX ASM_MASM RC)
 
 # Glint Spotter: an ASI plugin for Crimson Desert. Builds GlintSpotter.asi, which
-# an ASI loader (winmm.dll from Ultimate ASI Loader) injects, the same loader
-# Master Looter already uses.
+# an ASI loader (winmm.dll from Ultimate ASI Loader) injects.
 #
 # 0.2.0 spies. Still no ImGui, no DirectX, no third-party code. It finds the map
 # root controls read-only, then replaces one vtable slot on each with a logging
@@ -23,6 +22,7 @@ add_library(GlintSpotter SHARED
     src/core/log.cpp
     src/core/mod.cpp
     src/core/pinstore.cpp
+    src/integrations/cmm/cmm_integration.cpp
     src/game/saveslot.cpp
     src/game/rtti.cpp
     src/game/scan.cpp
@@ -64,6 +64,10 @@ set_source_files_properties(src/resources.rc PROPERTIES OBJECT_DEPENDS
     "${CMAKE_SOURCE_DIR}/data/GlintSpotter.inimeta")
 
 target_include_directories(GlintSpotter PRIVATE src)
+
+# CMM SDK headers for the Crimson Mod Menu integration.
+target_include_directories(GlintSpotter PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/cmm")
 # QueryWorkingSetEx, for skipping pages that are not resident. version is for
 # the exe's version resource, which the log names so a report says which build
 # it came from.

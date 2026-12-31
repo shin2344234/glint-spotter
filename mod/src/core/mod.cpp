@@ -37,6 +37,7 @@
 #include "game/scan.h"
 #include "game/signatures.h"
 #include "game/typescan.h"
+#include "integrations/cmm/cmm_integration.h"
 #include "version.h"
 
 namespace
@@ -1826,6 +1827,7 @@ namespace gs::Mod
         _set_invalid_parameter_handler(OnInvalidParameter);
         g_self = selfModule;
         Log::Start(selfModule);
+        gs::cmm::Initialize(selfModule);
         g_thread = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
         gs::load::AddThread("worker", g_thread);
     }
@@ -1834,6 +1836,7 @@ namespace gs::Mod
     {
         if (!g_hosted) return;
         g_stop.store(true);
+        gs::cmm::Shutdown(processTerminating);
         if (!processTerminating) gs::watch::Disarm();
         // On process teardown the loader lock is held and other threads are
         // already gone, so waiting on one is how a plugin hangs an exit.
